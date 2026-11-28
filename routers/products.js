@@ -108,7 +108,6 @@ router.patch("/:id", async (req, res) => {
 
   // Status 200 di default restituendo il prodotto aggiornato (alternativa senza body: res.sendStatus(204))
   res.json(updatedProduct);
-  res.status(200).json(updatedProduct);
 });
 
 // DESTROY - Eliminazione di un prodotto (DELETE /products/:id)
