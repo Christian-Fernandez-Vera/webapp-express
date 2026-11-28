@@ -137,18 +137,28 @@ export async function update (req, res) {
   const { name, brand, description, price, stock, isActive, categoryId } = req.body || {};
   // Validazione Stringhe
   if (name !== undefined && !isStringValid(name)) {
-    return sendError(res, 400, "Invalid product brand")
+    return sendError(res, 400, "Invalid product name");
+  }
+  if (brand !== undefined && !isStringValid(brand)) {
+    return sendError(res, 400, "Invalid product brand");
   }
   if (
     description !== undefined &&
     description !== null &&
     typeof description !== "string"
   ) {
-    return sendError(res, 400, "Invalid product description")
+    return sendError(res, 400, "Invalid product description");
   }
   // Validazione Numeri (stock e price)
   let parsedPrice;
   if (price !== undefined) {
+    parsedPrice = Number(price);
+    if (price === "" || Number.isNaN(parsedPrice) || parsedPrice < 0) {
+      return sendError(res, 400, "Invalid price");
+    }
+  }
+  let parsedStock;
+  if (stock !== undefined) {
     parsedStock = Number(stock);
     if (stock === "" || !Number.isInteger(parsedStock) || parsedStock < 0) {
       return sendError(res, 400, "Invalid stock");
