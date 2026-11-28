@@ -1,4 +1,4 @@
-
+import prisma from "../lib/prisma.js";
 
 // Utilities locali per centralizzare errori JSON e validazioni di base
 const sendError = (res, status, message) =>

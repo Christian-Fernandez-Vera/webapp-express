@@ -1,10 +1,7 @@
 import express from "express";
-
 import { destroy, index, show, store, update } from "../controllers/productController.js";
 
 const router = express.Router();
-
-
 
 // Prefisso definito in app.js "/api/products"
 
