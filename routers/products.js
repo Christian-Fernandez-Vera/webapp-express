@@ -1,15 +1,10 @@
 import express from "express";
-import prisma from "../lib/prisma.js";
+
 import { destroy, index, show, store, update } from "../controllers/productController.js";
 
 const router = express.Router();
 
-// Utilities locali per centralizzare errori JSON e validazioni di base
-const sendError = (res, status, message) =>
-  res.status(status).json({ error: message, status });
-// Verifica che il valore sia una stringa non vuota (rimuovendo spazi bianchi)
-const isStringValid = (value) =>
-  typeof value === "string" && value.trim() !== "";
+
 
 // Prefisso definito in app.js "/api/products"
 
