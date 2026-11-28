@@ -194,4 +194,28 @@ export async function update (req, res) {
   // Status 200 di default restituendo il prodotto aggiornato (alternativa senza body: res.sendStatus(204))
   res.json(updatedProduct);
 }
-export async function destroy (req, res) {}
+export async function destroy (req, res) {
+  
+    const id = Number(req.params.id);
+
+  // Validazione formato numerico intero
+  if (!Number.isInteger(id)) {
+    return sendError(res, 400, "Invalid product ID");
+  }
+
+  // Controlliamo se il prodotto esiste prima di eliminarlo
+  const product = await prisma.product.findUnique({
+    where: { id },
+  });
+  // Controllo l'esistenza della risorsa e restituisco errore se non trovo nulla
+  if (!product) {
+    return sendError(res, 404, "Product not found");
+  }
+
+  await prisma.product.delete({
+    where: { id },
+  });
+
+  // res.send(`Eliminazione del prodotto con id: ${id}`);
+  res.sendStatus(204);
+}
