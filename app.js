@@ -7,6 +7,13 @@ import errorsHandler from "./middlewares/errorsHandler.js";
 const app = express();
 const port = process.env.PORT || 3000;
 
+// Abilitare CORS solo per il nostro frontend Vite (IMPORTANTE: senza slash finale)
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
+
 // Middleware per parsare JSON e URL-encoded body requests
 app.use(express.json());
 
