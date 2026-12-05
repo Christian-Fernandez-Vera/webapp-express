@@ -1,5 +1,7 @@
 import express from "express";
+import cors from "cors";
 import productsRouter from "./routers/products.js"
+import categoriesRouter from "./routers/categories.js"
 import notFound from "./middlewares/notFound.js";
 import errorsHandler from "./middlewares/errorsHandler.js";
 
