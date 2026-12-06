@@ -7,8 +7,8 @@ const sendError = (res, status, message) =>
 const isStringValid = (value) =>
   typeof value === "string" && value.trim() !== "";
 
-export async function index (req, res) {
-    const { limit } = req.query;
+export async function index(req, res) {
+  const { limit } = req.query;
 
   // Se il client invia limit non vuoto, verifichiamo che sia un intero positivo
   if (limit && (!Number.isInteger(Number(limit)) || Number(limit) <= 0)) {
@@ -34,8 +34,8 @@ export async function index (req, res) {
   res.json(products);
   // res.send("Lista dei prodotti Quipurati");
 }
-export async function show (req, res) {
-    const id = Number(req.params.id);
+export async function show(req, res) {
+  const id = Number(req.params.id);
 
   // Validazione formato numerico
   if (!Number.isInteger(id)) {
@@ -56,8 +56,8 @@ export async function show (req, res) {
   res.json(product);
   // res.send(`Dettagli del prodotto con ID: ${id}`);
 }
-export async function store (req, res) {
-    // Destrutturazione esplicita per non passare mai req.body direttamente a Prisma
+export async function store(req, res) {
+  // Destrutturazione esplicita per non passare mai req.body direttamente a Prisma
   const { name, brand, description, price, stock, isActive, categoryId } =
     req.body || {};
 
@@ -116,13 +116,13 @@ export async function store (req, res) {
   // Restituisco il prodotto appena creato con i suoi dati originali, più l'id generato automaticamente
   res.status(201).json(newProduct);
 }
-export async function update (req, res) {
-    const id = Number(req.params.id);
+export async function update(req, res) {
+  const id = Number(req.params.id);
 
   // Validazione di formato ID riceuto nella URL
   if (!Number.isInteger(id)) {
     return sendError(res, 400, "Invalid product ID");
-  }  
+  }
 
   // Verificare l'esistenza del prodotto prima di tentare un aggiornamento
   const existingProduct = await prisma.product.findUnique({
@@ -134,7 +134,8 @@ export async function update (req, res) {
   }
 
   // In PATCH tutti i campi sono facoltativi; se non arrivano rimangono in undefined
-  const { name, brand, description, price, stock, isActive, categoryId } = req.body || {};
+  const { name, brand, description, price, stock, isActive, categoryId } =
+    req.body || {};
   // Validazione Stringhe
   if (name !== undefined && !isStringValid(name)) {
     return sendError(res, 400, "Invalid product name");
@@ -181,11 +182,11 @@ export async function update (req, res) {
       }
       // Cerco se l'ID della categoria fornito è presente nel database
       const category = await prisma.category.findUnique({
-        where: {id: parsedCategoryId},
+        where: { id: parsedCategoryId },
       });
       // Controllo l'esistenza della categoria e restituisco errore se non trovo nulla
       if (!category) {
-        return sendError(res, 404, "Category not valid");
+        return sendError(res, 400, "Category not valid");
       }
     }
   }
@@ -196,7 +197,12 @@ export async function update (req, res) {
     data: {
       name: name !== undefined ? name.trim() : undefined,
       brand: brand !== undefined ? brand.trim() : undefined,
-      description: description !== undefined ? isStringValid(description) ? description.trim() : null : undefined,
+      description:
+        description !== undefined
+          ? isStringValid(description)
+            ? description.trim()
+            : null
+          : undefined,
       price: parsedPrice,
       stock: parsedStock,
       isActive: isActive,
@@ -208,13 +214,11 @@ export async function update (req, res) {
   // console.log(body);
   // res.send(`Aggionamento del prodotto con id: ${id}`);
 
-
   // Status 200 di default restituendo il prodotto aggiornato (alternativa senza body: res.sendStatus(204))
   res.json(updatedProduct);
 }
-export async function destroy (req, res) {
-  
-    const id = Number(req.params.id);
+export async function destroy(req, res) {
+  const id = Number(req.params.id);
 
   // Validazione formato numerico intero
   if (!Number.isInteger(id)) {

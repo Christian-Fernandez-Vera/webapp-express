@@ -28,7 +28,7 @@ app.get('/', (req, res) => {
 // Lasciamo api/products in modo da poter aggiungere altre rotte in futuro come api/users, api/orders, etc.
 // Dobbiamo ricordarci che in questo modo se avremo una rotta / in futuro dovremo usare /api/products/
 app.use('/api/products', productsRouter);
-app.use('/api/categories', categoriesRouter),
+app.use('/api/categories', categoriesRouter);
 
 // Middlewares di chiusura (sempre dopo tutti i percorsi)
 app.use(notFound);
