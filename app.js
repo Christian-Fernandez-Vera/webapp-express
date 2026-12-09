@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
-import productsRouter from "./routers/products.js"
-import categoriesRouter from "./routers/categories.js"
+import productsRouter from "./routers/products.js";
+import categoriesRouter from "./routers/categories.js";
 import notFound from "./middlewares/notFound.js";
 import errorsHandler from "./middlewares/errorsHandler.js";
 
@@ -20,15 +20,15 @@ app.use(
 app.use(express.json());
 
 // Ruta principale del server
-app.get('/', (req, res) => {
-  res.send('Quipurati API - Home Page');
+app.get("/", (req, res) => {
+  res.send("Quipurati API - Home Page");
 });
 
 // Registro del router di prodotti
 // Lasciamo api/products in modo da poter aggiungere altre rotte in futuro come api/users, api/orders, etc.
 // Dobbiamo ricordarci che in questo modo se avremo una rotta / in futuro dovremo usare /api/products/
-app.use('/api/products', productsRouter);
-app.use('/api/categories', categoriesRouter);
+app.use("/api/products", productsRouter);
+app.use("/api/categories", categoriesRouter);
 
 // Middlewares di chiusura (sempre dopo tutti i percorsi)
 app.use(notFound);
@@ -36,5 +36,5 @@ app.use(errorsHandler);
 
 // Server listening port
 app.listen(port, () => {
-    console.log(`Server attivo su http://localhost:${port}`);
+  console.log(`Server attivo su http://localhost:${port}`);
 });

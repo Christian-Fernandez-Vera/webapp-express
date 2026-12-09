@@ -18,6 +18,9 @@ export async function index(req, res) {
     where: {
       isActive: true,
     },
+    orderBy: {
+      id: "desc",
+    },
     // Restituisci solo i campi indicati
     select: {
       id: true,
