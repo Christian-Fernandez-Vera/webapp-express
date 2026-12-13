@@ -1,5 +1,11 @@
 import express from "express";
-import { destroy, index, show, store, update } from "../controllers/productController.js";
+import {
+  destroy,
+  index,
+  show,
+  store,
+  update,
+} from "../controllers/productController.js";
 
 const router = express.Router();
 
@@ -14,9 +20,9 @@ router.get("/:id", show);
 // STORE - Creazione di un nuovo prodotto (POST /products)
 router.post("/", store);
 
-// UPDATE - Modificazione parziale o totale di un prodotto (PATCH /products/:id)
-router.patch("/:id", update)
-// DESTROY - Eliminazione di un prodotto (DELETE /products/:id)
-router.delete("/:id", destroy)
+// UPDATE - Modificazione parziale o totale di un prodotto (PATCH /api/products/:id)
+router.patch("/:id", update);
+// DESTROY - Eliminazione di un prodotto (DELETE /api/products/:id)
+router.delete("/:id", destroy);
 
 export default router;
