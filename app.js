@@ -19,6 +19,9 @@ app.use(
 // Middleware per parsare JSON e URL-encoded body requests
 app.use(express.json());
 
+// Espone la cartella pubblica come radice dei file statici (accessibile senza includere "public" nell'URL)
+app.use(express.static("public"));
+
 // Ruta principale del server
 app.get("/", (req, res) => {
   res.send("Quipurati API - Home Page");
