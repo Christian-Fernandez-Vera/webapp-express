@@ -19,10 +19,10 @@ router.get("/", index);
 router.get("/:id", show);
 
 // STORE - Creazione di un nuovo prodotto (POST /products)
-router.post("/", upload.single("simple"), store);
+router.post("/", upload.single("image"), store);
 
 // UPDATE - Modificazione parziale o totale di un prodotto (PATCH /api/products/:id)
-router.patch("/:id", upload.single("simple"), update);
+router.patch("/:id", upload.single("image"), update);
 // DESTROY - Eliminazione di un prodotto (DELETE /api/products/:id)
 router.delete("/:id", destroy);
 

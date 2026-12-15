@@ -66,7 +66,7 @@ export async function store(req, res) {
     req.body || {};
 
   // Lettura del file elaborato da Multer (senza includere "public/" nel percorso salvato nel DB)
-  const image = req.file ? `public/${req.file.filename}` : null;
+  const image = req.file ? `uploads/${req.file.filename}` : null;
 
   // Validazione campi testuali obbligatori
   if (!isStringValid(name) || !isStringValid(brand)) {

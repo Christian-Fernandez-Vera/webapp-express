@@ -1,4 +1,4 @@
-const multer = require("multer");
+import multer from "multer";
 
 
 // Configurazione dell'archiviazione su disco del server
@@ -13,4 +13,4 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-module.exports = upload;
+export default upload;
