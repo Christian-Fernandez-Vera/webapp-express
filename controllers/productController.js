@@ -29,6 +29,7 @@ export async function index(req, res) {
       price: true,
       stock: true,
       isActive: true,
+      image: true,
     },
     // Se presente, limita il numero di risultati
     take: limit ? Number(limit) : undefined,
@@ -64,12 +65,15 @@ export async function store(req, res) {
   const { name, brand, description, price, stock, isActive, categoryId } =
     req.body || {};
 
+  // Lettura del file elaborato da Multer (senza includere "public/" nel percorso salvato nel DB)
+  const image = req.file ? `public/${req.file.filename}` : null;
+
   // Validazione campi testuali obbligatori
   if (!isStringValid(name) || !isStringValid(brand)) {
     return sendError(res, 400, "Name and brand are required");
   }
 
-  // Validazione del prezzo obbligatorio (Decimal in schema.prisma)
+  // Convalida del prezzo obbligatorio (FormData lo invia come stringa)
   const parsedPrice = Number(price);
   if (
     price === undefined ||
@@ -80,10 +84,27 @@ export async function store(req, res) {
     return sendError(res, 400, "A valid price is required");
   }
 
+  // Convalida del casting e dello stock (opzionale, predefinito 0)
+  const parsedStock = stock !== undefined && stock !== "" ? Number(stock) : 0;
+  if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+    return sendError(res, 400, "Invalid stock");
+  }
+
+  // Conversione booleana sicura per supportare FormData ("true"/"false") e JSON (true/false)
+  const parsedIsActive =
+    isActive !== undefined ? isActive === true || isActive === "true" : true;
+
+  // Validazione facoltativa di categoryId (per evitare la conversione di "" o "null" in 0)
+
   // Validazione categoryId se presente (nel nostro schema e opzionale)
   let parsedCategoryId = null;
   // Converto a numero solo se non è nullo o indefinito
-  if (categoryId !== undefined && categoryId !== null) {
+  if (
+    categoryId !== undefined &&
+    categoryId !== null &&
+    categoryId !== "" &&
+    categoryId !== "null"
+  ) {
     parsedCategoryId = Number(categoryId);
 
     // Validazione formato numerico intero
@@ -99,16 +120,18 @@ export async function store(req, res) {
       return sendError(res, 400, "Category ID not valid");
     }
   }
-  // Creazione del prodotto
+
+  // Creazione del prodotto en MySQL
   const newProduct = await prisma.product.create({
     data: {
       name: name.trim(),
       brand: brand.trim(),
       description: isStringValid(description) ? description.trim() : null,
       price: parsedPrice,
-      stock: stock !== undefined ? Number(stock) : 0,
-      isActive: isActive !== undefined ? Boolean(isActive) : true,
+      stock: parsedStock,
+      isActive: parsedIsActive,
       categoryId: parsedCategoryId,
+      image,
     },
   });
 
@@ -139,6 +162,11 @@ export async function update(req, res) {
   // In PATCH tutti i campi sono facoltativi; se non arrivano rimangono in undefined
   const { name, brand, description, price, stock, isActive, categoryId } =
     req.body || {};
+
+  // In PATCH, se non arriva una nuova immagine usiamo undefined in modo che Prisma mantenga quella corrente
+
+  const image = req.file ? `uploads/${req.file.filename}` : undefined;
+
   // Validazione Stringhe
   if (name !== undefined && !isStringValid(name)) {
     return sendError(res, 400, "Invalid product name");
@@ -168,15 +196,24 @@ export async function update(req, res) {
       return sendError(res, 400, "Invalid stock");
     }
   }
-  // Validazione Boolean
-  if (isActive !== undefined && typeof isActive !== "boolean") {
-    return sendError(res, 400, "Invalid isActive value");
+
+  // Validazione booleana e conversione compatibile con FormData ("true"/"false") e JSON
+
+  let parsedIsActive;
+  if (isActive !== undefined) {
+    if (typeof isActive === "boolean") {
+      parsedIsActive = isActive;
+    } else if (isActive === "true" || isActive === "false") {
+      parsedIsActive = isActive === "true";
+    } else {
+      return sendError(res, 400, "Invalid isActive value");
+    }
   }
 
   // Validazione condizionale di categoryId (consente null per rimuovere una categoria o un ID esistente)
   let parsedCategoryId;
   if (categoryId !== undefined) {
-    if (categoryId === null) {
+    if (categoryId === null || categoryId === "" || categoryId === "null") {
       parsedCategoryId = null;
     } else {
       parsedCategoryId = Number(categoryId);
@@ -208,8 +245,9 @@ export async function update(req, res) {
           : undefined,
       price: parsedPrice,
       stock: parsedStock,
-      isActive: isActive,
+      isActive: parsedIsActive,
       categoryId: parsedCategoryId,
+      image,
     },
   });
 

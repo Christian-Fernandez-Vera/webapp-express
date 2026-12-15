@@ -6,6 +6,7 @@ import {
   store,
   update,
 } from "../controllers/productController.js";
+import upload from "../middlewares/upload.js";
 
 const router = express.Router();
 
@@ -18,10 +19,10 @@ router.get("/", index);
 router.get("/:id", show);
 
 // STORE - Creazione di un nuovo prodotto (POST /products)
-router.post("/", store);
+router.post("/", upload.single("simple"), store);
 
 // UPDATE - Modificazione parziale o totale di un prodotto (PATCH /api/products/:id)
-router.patch("/:id", update);
+router.patch("/:id", upload.single("simple"), update);
 // DESTROY - Eliminazione di un prodotto (DELETE /api/products/:id)
 router.delete("/:id", destroy);
 
