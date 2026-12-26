@@ -251,10 +251,6 @@ export async function update(req, res) {
     },
   });
 
-  // const body = req.body;
-  // console.log(body);
-  // res.send(`Aggionamento del prodotto con id: ${id}`);
-
   // Status 200 di default restituendo il prodotto aggiornato (alternativa senza body: res.sendStatus(204))
   res.json(updatedProduct);
 }
@@ -275,10 +271,21 @@ export async function destroy(req, res) {
     return sendError(res, 404, "Product not found");
   }
 
+  // Prima eliminiamo il record dal DB per sicurezza
   await prisma.product.delete({
     where: { id },
   });
 
+  // Se il prodotto aveva un'immagine associata, rimuoviamo il file fisico dal disco
+  if (product.image) {
+    const filePath = path.join(process.cwd(), "public", product.image);
+    try {
+      await fs.unlink(filePath);
+    } catch (err) {
+      // Se il file non è più presente su disco, evitiamo di bloccare la risposta 204
+      console.error("Impossibile eliminare il file fisico:", err.message);
+    }
+  }
   // res.send(`Eliminazione del prodotto con id: ${id}`);
   res.sendStatus(204);
 }
